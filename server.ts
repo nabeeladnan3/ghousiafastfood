@@ -5,7 +5,13 @@ import { apiRouter } from "./src/backend/api";
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = process.env.PORT ? parseInt(process.env.PORT) : 3000;
+
+  // Logging middleware
+  app.use((req, res, next) => {
+    console.log(`[Ghausia Backend Log] ${req.method} request received: ${req.url}`);
+    next();
+  });
 
   // Setup middleware with high payload limits to easily handle base64 image uploads during administration
   app.use(express.json({ limit: "50mb" }));
