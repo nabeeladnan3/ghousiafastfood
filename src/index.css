@@ -1,0 +1,70 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", var(--font-sans);
+
+  --color-brand-red: #ea1d2c;
+  --color-brand-red-hover: #c81622;
+  --color-gold: #f59e0b;
+  --color-space-black: #0b0c10;
+  --color-card-dark: #16171a;
+
+  --animate-pulse-glow: pulse-glow 2s infinite;
+}
+
+@layer utilities {
+  .text-shadow-glow {
+    text-shadow: 0 0 10px rgba(234, 29, 44, 0.6), 0 0 20px rgba(234, 29, 44, 0.4);
+  }
+
+  .shadow-crimson-glowing {
+    box-shadow: 0 4px 20px -2px rgba(234, 29, 44, 0.25), 0 0 10px rgba(234, 29, 44, 0.15);
+  }
+
+  .shadow-crimson-heavy {
+    box-shadow: 0 0 25px rgba(234, 29, 44, 0.4);
+  }
+
+  .border-glowing {
+    border-color: rgba(234, 29, 44, 0.4);
+    box-shadow: 0 0 12px rgba(234, 29, 44, 0.1);
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 15px rgba(234, 29, 44, 0.5);
+  }
+  50% {
+    transform: scale(1.03);
+    box-shadow: 0 0 25px rgba(234, 29, 44, 0.88);
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0b0c10;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #ea1d2c;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #c81622;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #0b0c10;
+  color: #ffffff;
+}

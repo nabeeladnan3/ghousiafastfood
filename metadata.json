@@ -1,0 +1,6 @@
+{
+  "name": "New Ghousia Fast Food",
+  "description": "Premium fast food ordering website featuring signature Melted Lava Burgers, Crown Crust Pizzas, and dynamic Crispy Chicken Broasts. Fully integrated with an interactive Admin Dashboard, responsive shopping cart, and WhatsApp confirmation routing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
