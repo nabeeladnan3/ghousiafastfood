@@ -192,24 +192,26 @@ const INITIAL_DATABASE = {
 
 export class DbStore {
   private static hasInit = false;
+  private static useInMemory = false;
+  private static inMemoryDb: typeof INITIAL_DATABASE | null = null;
 
   private static init() {
     if (DbStore.hasInit) return;
     DbStore.hasInit = true;
-
-    if (!fs.existsSync(DB_DIR)) {
-      fs.mkdirSync(DB_DIR, { recursive: true });
-    }
 
     const adminEmail = "newghousiafastfood@gmail.com";
     const adminPasswordPlain = "yaseen bhai123";
     const adminPasswordHash = bcrypt.hashSync(adminPasswordPlain, 10);
     INITIAL_DATABASE.users[0].passwordHash = adminPasswordHash;
 
-    if (!fs.existsSync(DB_FILE)) {
-      fs.writeFileSync(DB_FILE, JSON.stringify(INITIAL_DATABASE, null, 2));
-    } else {
-      try {
+    try {
+      if (!fs.existsSync(DB_DIR)) {
+        fs.mkdirSync(DB_DIR, { recursive: true });
+      }
+
+      if (!fs.existsSync(DB_FILE)) {
+        fs.writeFileSync(DB_FILE, JSON.stringify(INITIAL_DATABASE, null, 2));
+      } else {
         const content = fs.readFileSync(DB_FILE, "utf-8");
         const data = JSON.parse(content);
         let updated = false;
@@ -245,26 +247,45 @@ export class DbStore {
         if (updated) {
           fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
         }
-      } catch (e) {
-        console.error("Failed to migrate existing db admin", e);
       }
+    } catch (e: any) {
+      console.warn("Unable to read/write filesystem on the live host system (read-only environment?). Falling back to in-memory database store.", e.message);
+      DbStore.useInMemory = true;
+      DbStore.inMemoryDb = JSON.parse(JSON.stringify(INITIAL_DATABASE));
     }
   }
 
   private static readData(): typeof INITIAL_DATABASE {
     DbStore.init();
+    if (DbStore.useInMemory && DbStore.inMemoryDb) {
+      return DbStore.inMemoryDb;
+    }
     try {
       const content = fs.readFileSync(DB_FILE, "utf-8");
       return JSON.parse(content);
     } catch (e) {
-      console.error("Error reading JSON database, resetting with seed", e);
-      return INITIAL_DATABASE;
+      console.warn("Error reading JSON database, using in-memory fallback", e);
+      if (!DbStore.inMemoryDb) {
+        DbStore.inMemoryDb = JSON.parse(JSON.stringify(INITIAL_DATABASE));
+      }
+      DbStore.useInMemory = true;
+      return DbStore.inMemoryDb;
     }
   }
 
   private static writeData(data: typeof INITIAL_DATABASE) {
     DbStore.init();
-    fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
+    if (DbStore.useInMemory) {
+      DbStore.inMemoryDb = data;
+      return;
+    }
+    try {
+      fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2));
+    } catch (e: any) {
+      console.warn("Failed to write to DB file, switching to in-memory fallback pattern", e.message);
+      DbStore.useInMemory = true;
+      DbStore.inMemoryDb = data;
+    }
   }
 
   // Users Collection Operations

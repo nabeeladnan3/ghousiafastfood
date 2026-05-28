@@ -35,20 +35,29 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalP
         body: JSON.stringify(payload)
       });
 
-      const data = await response.json();
+      let data: any = {};
+      const contentType = response.headers.get("content-type");
+      if (contentType && contentType.includes("application/json")) {
+        data = await response.json();
+      } else {
+        const textValue = await response.text();
+        data = { error: textValue.slice(0, 150) || `Server responded with status ${response.status}: ${response.statusText}` };
+      }
+
       setIsLoading(false);
 
       if (!response.ok) {
-        setErrorMsg(data.error || "Something went wrong during request authentication");
+        setErrorMsg(data.error || `Server returned error status ${response.status}`);
         return;
       }
 
       // Success
       onAuthSuccess(data.token, data.user);
       onClose();
-    } catch (err) {
+    } catch (err: any) {
+      console.error("Ghausia Auth Request Exception:", err);
       setIsLoading(false);
-      setErrorMsg("Connection failure to Ghausia Server. Please retry!");
+      setErrorMsg(`Connection failure to Ghausia Server (${err?.message || "Internal Exception"}). Please retry!`);
     }
   };
 
